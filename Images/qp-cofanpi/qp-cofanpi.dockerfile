@@ -15,7 +15,7 @@ ARG QIITA_CERT_DIR=/qiita_server_certificates
 # ==========================
 # Stage 1: Build wheels
 # ==========================
-FROM harbor.computational.bio.uni-giessen.de/tinqiita/cofanpi:latest
+FROM harbor.computational.bio.uni-giessen.de/cofanpi/cofanpi:latest
 ARG PLUGIN
 ARG QIITA_PLUGINS_DIR
 ARG QIITA_CERT_DIR
@@ -56,7 +56,7 @@ RUN git clone -b master https://github.com/qiita-spots/qiita-files.git && \
 ARG CACHEBURST_PLUGIN=1
 ENV GIT_PLUGIN_BRANCH=${GIT_PLUGIN_BRANCH}
 ENV GIT_PLUGIN_FORK=${GIT_PLUGIN_FORK}
-RUN git clone -b ${GIT_PLUGIN_BRANCH}            https://github.com/${GIT_PLUGIN_FORK}/${PLUGIN}.git /${PLUGIN} && \
+RUN git clone -b ${GIT_PLUGIN_BRANCH}                https://github.com/${GIT_PLUGIN_FORK}/${PLUGIN}.git /${PLUGIN} && \
 	git -C /${PLUGIN} rev-parse HEAD
 WORKDIR /${PLUGIN}
 RUN sed -i 's|"qiita-client @ https://github.com/qiita-spots/qiita_client/archive/master.zip",||' pyproject.toml && \
