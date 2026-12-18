@@ -1,4 +1,4 @@
-# VERSION: 2026.10.02
+# VERSION: 2026.12.15
 
 # variables, specifically for this plugin
 # qiita plugin name
@@ -15,7 +15,7 @@ ARG QIITA_CERT_DIR=/qiita_server_certificates
 # ==========================
 # Stage 1: Build wheels
 # ==========================
-FROM harbor.computational.bio.uni-giessen.de/cofanpi/cofanpi:latest
+FROM harbor.computational.bio.uni-giessen.de/cofanpi/cofanpi:latest 
 ARG PLUGIN
 ARG QIITA_PLUGINS_DIR
 ARG QIITA_CERT_DIR
@@ -34,6 +34,8 @@ RUN apt-get -y update && \
 # Make RUN commands use the new environment:
 # append --format docker to the build command, see https://github.com/containers/podman/issues/8477
 #SHELL ["conda", "run", "-p", "${CONDA_DIR}/envs/${PLUGIN}", "/bin/bash", "-c"]
+
+WORKDIR /
 
 # Install qiita_client
 # RUN pip install https://github.com/qiita-spots/qiita_client/archive/master.zip
@@ -126,12 +128,17 @@ ENV QP_COFANPI_DBVERSION_ANTISMASH=7.1.0
 ENV QP_COFANPI_DBVERSION_CARD=unknown
 ENV QP_COFANPI_DBVERSION_EGGNOG=5.0
 ENV QP_COFANPI_DBVERSION_IPRSCAN=5.68-100.0
-RUN rmdir /eggnog_db && \
-	rmdir /iprscan/interproscan-5.68-100.0/data && \
-	ln -s /databases/antismash_db/${QP_COFANPI_DBVERSION_ANTISMASH} /antismash_db && \
-	ln -s /databases/card_db/${QP_COFANPI_DBVERSION_CARD} /card_db && \
-	ln -s /databases/eggnog_db/${QP_COFANPI_DBVERSION_EGGNOG} /eggnog_db && \
-	ln -s /databases/iprscan/${QP_COFANPI_DBVERSION_IPRSCAN}/interproscan-5.68-100.0/data /iprscan/interproscan-5.68-100.0/data
+# RUN rmdir /eggnog_db && \
+# 	ln -s /databases/antismash_db/${QP_COFANPI_DBVERSION_ANTISMASH} /antismash_db && \
+# 	ln -s /databases/card_db/${QP_COFANPI_DBVERSION_CARD} /card_db && \
+# 	ln -s /databases/eggnog_db/${QP_COFANPI_DBVERSION_EGGNOG} /eggnog_db && \
+# 	ln -s /databases/iprscan/${QP_COFANPI_DBVERSION_IPRSCAN}/interproscan-5.68-100.0/data /iprscan/interproscan-5.68-100.0/data
 
-CMD ["./start_plugin.sh"]
+# RUN sed -i 's|--config mode="$i"|--config mode="$i" --conda-prefix /databases/conda|' /fun/cofanpi.sh
+
+RUN cp /qp-cofanpi/scripts/start_cofanpi /qp-cofanpi/scripts/start_cofanpi.bkd \
+	&& echo "#!/bin/bash" > /qp-cofanpi/scripts/start_cofanpi \
+	&& echo "sleep 99999" >> /qp-cofanpi/scripts/start_cofanpi
+# CMD ["./start_plugin.sh"]
+CMD ["/bin/sleep", "6666" ]
 ENTRYPOINT [ ]
